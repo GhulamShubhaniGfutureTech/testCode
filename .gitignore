@@ -1,0 +1,71 @@
+# =========================
+# Root
+# =========================
+.env
+.env.*
+!.env.example
+*.log
+combined.log
+error.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# =========================
+# Node / NPM
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Backend (Node + Prisma)
+# =========================
+backend/node_modules/
+backend/dist/
+backend/uploads/
+backend/.env
+backend/*.log
+
+# Prisma
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+
+# =========================
+# Frontend (Next.js)
+# =========================
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env
+frontend/.env.*
+frontend/*.log
+
+# =========================
+# TypeScript
+# =========================
+*.tsbuildinfo
+
+# =========================
+# Build Artifacts
+# =========================
+dist/
+build/
+
+# =========================
+# Docker
+# =========================
+docker-compose.override.yml
+
+# =========================
+# Misc
+# =========================
+coverage/
+.cache/
+tmp/
+temp/

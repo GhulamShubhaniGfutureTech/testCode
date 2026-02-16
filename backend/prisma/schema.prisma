@@ -1,0 +1,100 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  FAN
+  CREATOR
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PostType {
+  PUBLIC
+  SUBSCRIBER
+  PPV
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  password      String
+  role          Role
+  createdAt     DateTime       @default(now())
+  creator       Creator?
+  subscriptions Subscription[] @relation("FanSubscriptions")
+  ppvUnlocks    PPVUnlock[]
+  ledgerEntries LedgerEntry[]
+}
+
+model Creator {
+  userId             String             @id
+  verificationStatus VerificationStatus @default(PENDING)
+  disabled           Boolean            @default(false)
+  displayName        String?
+  bio                String?
+  avatarUrl          String?
+  subscriptionPrice  Int                @default(999) // cents
+  user               User               @relation(fields: [userId], references: [id])
+  posts              Post[]
+  subscribers        Subscription[]     @relation("CreatorSubscriptions")
+  createdAt          DateTime           @default(now())
+}
+
+model Post {
+  id         String    @id @default(uuid())
+  creatorId  String
+  type       PostType  @default(PUBLIC)
+  text       String    @default("")
+  priceCents Int?
+  mediaUrl   String
+  disabled   Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  creator    Creator   @relation(fields: [creatorId], references: [userId])
+  unlocks    PPVUnlock[]
+}
+
+model Subscription {
+  fanId     String
+  creatorId String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  fan       User     @relation("FanSubscriptions", fields: [fanId], references: [id])
+  creator   Creator  @relation("CreatorSubscriptions", fields: [creatorId], references: [userId])
+
+  @@id([fanId, creatorId])
+}
+
+model PPVUnlock {
+  fanId     String
+  postId    String
+  createdAt DateTime @default(now())
+  fan       User     @relation(fields: [fanId], references: [id])
+  post      Post     @relation(fields: [postId], references: [id])
+
+  @@id([fanId, postId])
+}
+
+model LedgerEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String   // SUBSCRIPTION, PPV, TIP, PAYOUT
+  amountCents Int
+  referenceId String   // creatorId for subscriptions, postId for PPV
+  description String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+}
